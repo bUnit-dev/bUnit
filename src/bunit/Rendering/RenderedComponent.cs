@@ -21,9 +21,7 @@ internal sealed class RenderedComponent<TComponent> : ComponentState, IRenderedC
 	private MarkupNodes? latestRenderNodes;
 
 	// Set when a render changed this component's subtree; the markup is generated on the next read of
-	// Markup instead of after every render batch. A component returned to a test (cut, FindComponent)
-	// is notified once per changed child in a batch, so eager generation rebuilt the same markup many
-	// times per batch (measured: a 100 KB page regenerated 44-284 times per state change).
+	// Markup instead of after every render batch.
 	private volatile bool markupStale;
 
 	/// <summary>
@@ -136,9 +134,7 @@ internal sealed class RenderedComponent<TComponent> : ComponentState, IRenderedC
 	/// </summary>
 	public event EventHandler? OnMarkupUpdated;
 
-	/// <summary>
-	/// Called by the owning <see cref="BunitRenderer"/> when it finishes a render.
-	/// </summary>
+	/// <inheritdoc/>
 	public void UpdateState(bool hasRendered, bool isMarkupGenerationRequired)
 	{
 		if (IsDisposed)
@@ -151,17 +147,27 @@ internal sealed class RenderedComponent<TComponent> : ComponentState, IRenderedC
 
 		if (isMarkupGenerationRequired)
 		{
-			// Only mark the markup as stale; Markup generates it on the next read. Subscribers of
-			// OnMarkupUpdated (e.g. the WaitFor helpers) read it and so still see the new markup.
+			// Only mark the markup as stale; Markup generates it on the next read.
 			markupStale = true;
-			OnMarkupUpdated?.Invoke(this, EventArgs.Empty);
 		}
+	}
 
-		// The order here is important, since consumers of the events
-		// expect that markup has indeed changed when OnAfterRender is invoked
-		// (assuming there are markup changes)
-		if (hasRendered)
-			OnAfterRender?.Invoke(this, EventArgs.Empty);
+	/// <inheritdoc/>
+	public void RaiseMarkupUpdated()
+	{
+		if (IsDisposed)
+			return;
+
+		OnMarkupUpdated?.Invoke(this, EventArgs.Empty);
+	}
+
+	/// <inheritdoc/>
+	public void RaiseAfterRender()
+	{
+		if (IsDisposed)
+			return;
+
+		OnAfterRender?.Invoke(this, EventArgs.Empty);
 	}
 
 	/// <summary>

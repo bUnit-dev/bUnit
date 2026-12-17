@@ -9,6 +9,8 @@ All notable changes to **bUnit** will be documented in this file. The project ad
 ### Fixed
 
 - `Markup`, `Nodes` and `Find` could return the previous render's markup while another thread was generating the new one. Reported by [@zarkomatejic](https://github.com/zarkomatejic) in #1996.
+- A rendered component that did not render in a render batch, or that rendered without changes of its own, was updated once per rendered descendant: `RenderCount` grew by that number, and `OnAfterRender`, `OnMarkupUpdated` and each pending `WaitFor*` check ran that many times. A rendered component is now updated once per render batch, also when it renders more than once in that batch, as in bUnit 1.x. Reported by [@MadnessAN](https://github.com/MadnessAN) in #1990. Fixed by [@OdranPrigent](https://github.com/OdranPrigent) and [@MadnessAN](https://github.com/MadnessAN).
+- `cut.WaitForState(() => child.Markup == expected)` timed out when `cut` and `child` rendered with changes in the same render batch. `RenderCount` and `Markup` of all components of a batch are now updated before `OnMarkupUpdated` is raised, and `OnAfterRender` is raised after that. Reported by [@MadnessAN](https://github.com/MadnessAN) in #1990. Fixed by [@OdranPrigent](https://github.com/OdranPrigent) and [@MadnessAN](https://github.com/MadnessAN).
 
 ## [2.16.3] - 2026-12-26
 
