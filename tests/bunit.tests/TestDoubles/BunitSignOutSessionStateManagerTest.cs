@@ -11,7 +11,7 @@ public class BunitSignOutSessionStateManagerTest : BunitContext
 
 		cut.Find("button").Click();
 
-		Services.GetService<BunitSignOutSessionStateManager>()!
+		Services.GetService<BunitSignOutSessionStateManager>()
 			.IsSignedOut
 			.ShouldBeTrue();
 	}

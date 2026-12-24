@@ -51,7 +51,7 @@ public class BunitComponentActivatorTest : BunitContext
 		public IComponent CreateInstance(Type componentType)
 		{
 			RequestedComponentTypes.Add(componentType);
-			return (IComponent)Activator.CreateInstance(componentType)!;
+			return (IComponent)Activator.CreateInstance(componentType);
 		}
 	}
 }

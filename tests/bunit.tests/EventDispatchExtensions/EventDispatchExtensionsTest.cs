@@ -58,7 +58,7 @@ public abstract class EventDispatchExtensionsTest<TEventArgs> : BunitContext
 			{
 				args.Add("ELEMENT", element);
 
-				var helperArgs = helper.GetParameters().Select(x => args[x.Name!.ToUpperInvariant()]).ToArray();
+				var helperArgs = helper.GetParameters().Select(x => args[x.Name.ToUpperInvariant()]).ToArray();
 
 				helper.Invoke(null, helperArgs);
 			});

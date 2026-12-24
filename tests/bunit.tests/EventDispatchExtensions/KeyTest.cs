@@ -43,7 +43,7 @@ public class KeyTest
 	[InlineData("")]
 	public void GetWithNullValue(string? value)
 	{
-		Should.Throw<ArgumentNullException>(() => Key.Get(value!));
+		Should.Throw<ArgumentNullException>(() => Key.Get(value));
 	}
 
 	[Theory(DisplayName = "Casting from string should return initialized Key object")]
@@ -104,7 +104,7 @@ public class KeyTest
 	[InlineData("T", "")]
 	public void GetWithNullValueAndNonNullCode(string? value, string? code)
 	{
-		Should.Throw<ArgumentNullException>(() => Key.Get(value!, code!));
+		Should.Throw<ArgumentNullException>(() => Key.Get(value, code));
 	}
 
 	[Theory(DisplayName = "Get with char value should return initialized Key object")]
@@ -142,7 +142,7 @@ public class KeyTest
 
 		foreach (var predefinedKeyProperty in predefinedKeyProperties)
 		{
-			var predefinedKey = (Key)predefinedKeyProperty.GetValue(null)!;
+			var predefinedKey = (Key)predefinedKeyProperty.GetValue(null);
 			var instanceKey = Key.Get(predefinedKey.Value, predefinedKey.Code);
 			instanceKey.ShouldBeSameAs(predefinedKey);
 		}
@@ -304,7 +304,7 @@ public class KeyTest
 	{
 		key.Combine(null).ShouldBeSameAs(key);
 		(key + null).ShouldBeSameAs(key);
-		(null! + key).ShouldBeSameAs(key);
+		(null + key).ShouldBeSameAs(key);
 	}
 
 	[Theory(DisplayName = "Combine 2 main keys should throw ArgumentException")]
@@ -335,7 +335,7 @@ public class KeyTest
 	[Fact(DisplayName = "Can convert null to KeyboardEventArgs")]
 	public void NullToKeyboardEventArgs()
 	{
-		Key key = null!;
+		Key key = null;
 		KeyboardEventArgs result = key;
 		result.ShouldBeNull();
 	}

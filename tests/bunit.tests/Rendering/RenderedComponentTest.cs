@@ -305,11 +305,15 @@ public class RenderedComponentTest : BunitContext
 		cut.Render(ps => ps.AddChildContent("<p>1</p>"));
 		// Holding the parser's lock pauses the reader after it captured the old markup but before it caches the parsed nodes.
 		var parserLock = typeof(BunitHtmlParser)
-			.GetField("parserLock", BindingFlags.NonPublic | BindingFlags.Instance)!
-			.GetValue(Services.GetRequiredService<BunitHtmlParser>())!;
+			.GetField("parserLock", BindingFlags.NonPublic | BindingFlags.Instance)
+			.GetValue(Services.GetRequiredService<BunitHtmlParser>());
 		var reader = new Thread(() => _ = cut.Nodes);
 
+#if NET9_0_OR_GREATER
+		lock ((Lock)parserLock)
+#else
 		lock (parserLock)
+#endif
 		{
 			reader.Start();
 			SpinWait.SpinUntil(() => reader.ThreadState.HasFlag(ThreadState.WaitSleepJoin), TimeSpan.FromSeconds(5)).ShouldBeTrue();

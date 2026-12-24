@@ -23,7 +23,11 @@ public sealed class BunitRenderer : Renderer
 	[UnsafeAccessor(UnsafeAccessorKind.Method, Name = "SetDirectParameters")]
 	private static extern void CallSetDirectParameters(ComponentState componentState, ParameterView parameters);
 
+#if NET9_0_OR_GREATER
+	private readonly Lock renderTreeUpdateLock = new();
+#else
 	private readonly object renderTreeUpdateLock = new();
+#endif
 
 	private readonly HashSet<int> returnedRenderedComponentIds = new();
 	private readonly List<BunitRootComponent> rootComponents = new();

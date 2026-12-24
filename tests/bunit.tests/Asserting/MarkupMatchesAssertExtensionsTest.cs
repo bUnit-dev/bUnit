@@ -18,41 +18,41 @@ public partial class MarkupMatchesAssertExtensionsTest : BunitContext
 	[Fact(DisplayName = "MarkupMatches with null arguments throws ArgumentNullException")]
 	public void Test001()
 	{
-		Should.Throw<ArgumentNullException>(() => default(string)!.MarkupMatches(ExpectedMarkup));
-		Should.Throw<ArgumentNullException>(() => ActualMarkup.MarkupMatches(default(string)!));
-		Should.Throw<ArgumentNullException>(() => default(string)!.MarkupMatches(default(string)!));
+		Should.Throw<ArgumentNullException>(() => default(string).MarkupMatches(ExpectedMarkup));
+		Should.Throw<ArgumentNullException>(() => ActualMarkup.MarkupMatches(default(string)));
+		Should.Throw<ArgumentNullException>(() => default(string).MarkupMatches(default(string)));
 
-		Should.Throw<ArgumentNullException>(() => default(string)!.MarkupMatches(ExpectedRenderedComponent));
-		Should.Throw<ArgumentNullException>(() => ActualMarkup.MarkupMatches(default(RenderedComponent<IComponent>)!));
-		Should.Throw<ArgumentNullException>(() => default(string)!.MarkupMatches(default(RenderedComponent<IComponent>)!));
+		Should.Throw<ArgumentNullException>(() => default(string).MarkupMatches(ExpectedRenderedComponent));
+		Should.Throw<ArgumentNullException>(() => ActualMarkup.MarkupMatches(default(RenderedComponent<IComponent>)));
+		Should.Throw<ArgumentNullException>(() => default(string).MarkupMatches(default(RenderedComponent<IComponent>)));
 
-		Should.Throw<ArgumentNullException>(() => default(string)!.MarkupMatches(ExpectedNodeList));
-		Should.Throw<ArgumentNullException>(() => ActualMarkup.MarkupMatches(default(INodeList)!));
-		Should.Throw<ArgumentNullException>(() => default(string)!.MarkupMatches(default(INodeList)!));
+		Should.Throw<ArgumentNullException>(() => default(string).MarkupMatches(ExpectedNodeList));
+		Should.Throw<ArgumentNullException>(() => ActualMarkup.MarkupMatches(default(INodeList)));
+		Should.Throw<ArgumentNullException>(() => default(string).MarkupMatches(default(INodeList)));
 
-		Should.Throw<ArgumentNullException>(() => default(INodeList)!.MarkupMatches(ExpectedNodeList));
-		Should.Throw<ArgumentNullException>(() => ActualNodeList.MarkupMatches(default(INodeList)!));
-		Should.Throw<ArgumentNullException>(() => default(INodeList)!.MarkupMatches(default(INodeList)!));
+		Should.Throw<ArgumentNullException>(() => default(INodeList).MarkupMatches(ExpectedNodeList));
+		Should.Throw<ArgumentNullException>(() => ActualNodeList.MarkupMatches(default(INodeList)));
+		Should.Throw<ArgumentNullException>(() => default(INodeList).MarkupMatches(default(INodeList)));
 
-		Should.Throw<ArgumentNullException>(() => default(INodeList)!.MarkupMatches(ExpectedNode));
-		Should.Throw<ArgumentNullException>(() => ActualNodeList.MarkupMatches(default(INode)!));
-		Should.Throw<ArgumentNullException>(() => default(INodeList)!.MarkupMatches(default(INode)!));
+		Should.Throw<ArgumentNullException>(() => default(INodeList).MarkupMatches(ExpectedNode));
+		Should.Throw<ArgumentNullException>(() => ActualNodeList.MarkupMatches(default(INode)));
+		Should.Throw<ArgumentNullException>(() => default(INodeList).MarkupMatches(default(INode)));
 
-		Should.Throw<ArgumentNullException>(() => default(INode)!.MarkupMatches(ExpectedNodeList));
-		Should.Throw<ArgumentNullException>(() => ActualNode.MarkupMatches(default(INodeList)!));
-		Should.Throw<ArgumentNullException>(() => default(INode)!.MarkupMatches(default(INodeList)!));
+		Should.Throw<ArgumentNullException>(() => default(INode).MarkupMatches(ExpectedNodeList));
+		Should.Throw<ArgumentNullException>(() => ActualNode.MarkupMatches(default(INodeList)));
+		Should.Throw<ArgumentNullException>(() => default(INode).MarkupMatches(default(INodeList)));
 
-		Should.Throw<ArgumentNullException>(() => default(RenderedComponent<IComponent>)!.MarkupMatches(ExpectedRenderFragment));
-		Should.Throw<ArgumentNullException>(() => ActualRenderedComponent.MarkupMatches(default(RenderFragment)!));
-		Should.Throw<ArgumentNullException>(() => default(RenderedComponent<IComponent>)!.MarkupMatches(default(RenderFragment)!));
+		Should.Throw<ArgumentNullException>(() => default(RenderedComponent<IComponent>).MarkupMatches(ExpectedRenderFragment));
+		Should.Throw<ArgumentNullException>(() => ActualRenderedComponent.MarkupMatches(default(RenderFragment)));
+		Should.Throw<ArgumentNullException>(() => default(RenderedComponent<IComponent>).MarkupMatches(default(RenderFragment)));
 
-		Should.Throw<ArgumentNullException>(() => default(INode)!.MarkupMatches(ExpectedRenderFragment));
-		Should.Throw<ArgumentNullException>(() => ActualNode.MarkupMatches(default(RenderFragment)!));
-		Should.Throw<ArgumentNullException>(() => default(INode)!.MarkupMatches(default(RenderFragment)!));
+		Should.Throw<ArgumentNullException>(() => default(INode).MarkupMatches(ExpectedRenderFragment));
+		Should.Throw<ArgumentNullException>(() => ActualNode.MarkupMatches(default(RenderFragment)));
+		Should.Throw<ArgumentNullException>(() => default(INode).MarkupMatches(default(RenderFragment)));
 
-		Should.Throw<ArgumentNullException>(() => default(INodeList)!.MarkupMatches(ExpectedRenderFragment));
-		Should.Throw<ArgumentNullException>(() => ActualNodeList.MarkupMatches(default(RenderFragment)!));
-		Should.Throw<ArgumentNullException>(() => default(INodeList)!.MarkupMatches(default(RenderFragment)!));
+		Should.Throw<ArgumentNullException>(() => default(INodeList).MarkupMatches(ExpectedRenderFragment));
+		Should.Throw<ArgumentNullException>(() => ActualNodeList.MarkupMatches(default(RenderFragment)));
+		Should.Throw<ArgumentNullException>(() => default(INodeList).MarkupMatches(default(RenderFragment)));
 	}
 
 	[Fact(DisplayName = "MarkupMatches(string, string) correctly diffs markup")]

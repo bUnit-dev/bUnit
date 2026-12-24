@@ -20,7 +20,7 @@ public partial class PersistentComponentStateSample : ComponentBase
 			State.PersistAsJson(PersistenceKey, Forecasts);
 		}
 
-		WeatherForecast[] CreateForecasts()
+		static WeatherForecast[] CreateForecasts()
 		{
 			return new WeatherForecast[]
 			{

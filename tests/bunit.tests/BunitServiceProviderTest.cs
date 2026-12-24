@@ -138,7 +138,7 @@ public partial class BunitServiceProviderTest
 	public void Test023()
 	{
 		using var sut = new BunitServiceProvider();
-		Assert.Throws<ArgumentNullException>(() => sut.AddFallbackServiceProvider(null!));
+		Assert.Throws<ArgumentNullException>(() => sut.AddFallbackServiceProvider(null));
 	}
 
 	[Fact(DisplayName = "Service provider returns value before fallback service provider")]

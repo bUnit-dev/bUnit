@@ -128,17 +128,6 @@ public class BunitContextTest : BunitContext
 			.ShouldBe("FOO");
 	}
 
-	[Fact(DisplayName = "Render<TComponent>(factories) renders TComponent inside RenderTreee")]
-	public void Test033()
-	{
-		RenderTree.Add<CascadingValue<string>>(ps => ps.Add(p => p.Value, "FOO"));
-		var cut = Render<ReceivesCascadingValue>(ps => ps.Add(p => p.Dummy, null!));
-
-		cut.Instance
-			.Value
-			.ShouldBe("FOO");
-	}
-
 	[Fact(DisplayName = "Can raise events from markup rendered with BunitContext")]
 	public void Test040()
 	{

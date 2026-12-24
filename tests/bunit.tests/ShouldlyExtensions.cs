@@ -23,6 +23,6 @@ internal static class ShouldlyExtensions
 			x => x.Value.ShouldBeOfType<TValue>(),
 			x => x.Value.ShouldNotBeNull(),
 			x => x.IsCascadingValue.ShouldBe(isCascadingValue));
-		return (TValue)parameter.Value!;
+		return (TValue)parameter.Value;
 	}
 }
