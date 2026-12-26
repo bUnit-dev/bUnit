@@ -14,5 +14,5 @@ public class CounterComponent : ComponentBase
 	[SuppressMessage("Design", "CS0246: The type or namespace name could not be found",
 		Justification = "This is on purpose")]
 	[Required]
-	public string Unused { get; set; } = default!;
+	public string Unused { get; set; } = default;
 }

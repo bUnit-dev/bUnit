@@ -23,7 +23,11 @@ public sealed class BunitRenderer : Renderer
 	[UnsafeAccessor(UnsafeAccessorKind.Method, Name = "SetDirectParameters")]
 	private static extern void CallSetDirectParameters(ComponentState componentState, ParameterView parameters);
 
+#if NET9_0_OR_GREATER
+	private readonly Lock renderTreeUpdateLock = new();
+#else
 	private readonly object renderTreeUpdateLock = new();
+#endif
 
 	private readonly HashSet<int> returnedRenderedComponentIds = new();
 	private readonly List<BunitRootComponent> rootComponents = new();
@@ -31,6 +35,20 @@ public sealed class BunitRenderer : Renderer
 	private bool disposed;
 	private TaskCompletionSource<Exception> unhandledExceptionTsc = new(TaskCreationOptions.RunContinuationsAsynchronously);
 	private Exception? capturedUnhandledException;
+
+	/// <summary>
+	/// Runs <paramref name="read"/> while no render batch can change the render tree, e.g. to generate
+	/// the markup of a rendered component on demand. Re-entrant: a caller that already holds the lock,
+	/// such as an <c>OnMarkupUpdated</c> handler invoked from <see cref="UpdateDisplayAsync"/>, runs directly.
+	/// Returns <paramref name="fallback"/> once the renderer is disposed.
+	/// </summary>
+	internal T ReadRenderTree<T>(Func<T> read, T fallback)
+	{
+		lock (renderTreeUpdateLock)
+		{
+			return disposed ? fallback : read();
+		}
+	}
 
 	private bool IsBatchInProgress
 	{

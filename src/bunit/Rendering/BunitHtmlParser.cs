@@ -23,7 +23,11 @@ internal sealed class BunitHtmlParser : IDisposable
 	private readonly IBrowsingContext context;
 	private readonly HtmlParser htmlParser;
 	private readonly List<IDocument> documents = new();
+#if NET9_0_OR_GREATER
+	private readonly Lock parserLock = new();
+#else
 	private readonly object parserLock = new();
+#endif
 	private bool disposed;
 
 	/// <summary>

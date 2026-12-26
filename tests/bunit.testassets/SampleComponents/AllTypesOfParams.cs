@@ -8,7 +8,7 @@ public class AllTypesOfParams<TItem> : ComponentBase
 	public IJSRuntime? JSRuntime { get; set; }
 
 	[Parameter(CaptureUnmatchedValues = true)]
-	public IReadOnlyDictionary<string, object> Attributes { get; set; } = default!;
+	public IReadOnlyDictionary<string, object> Attributes { get; set; } = default;
 
 	[Parameter]
 	public string? RegularParam { get; set; }

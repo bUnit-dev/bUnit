@@ -57,7 +57,7 @@ public class BunitHtmlParserTest
 	[Fact(DisplayName = "Parse() called with null")]
 	public void ParseCalledWithNull()
 	{
-		Should.Throw<ArgumentNullException>(() => Parser.Parse(null!));
+		Should.Throw<ArgumentNullException>(() => Parser.Parse(null));
 	}
 
 	[Theory(DisplayName = "Parse() called with text only")]

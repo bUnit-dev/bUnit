@@ -282,7 +282,7 @@ public class BunitNavigationManagerTest : BunitContext
 		sut.BaseUri.ShouldBe("http://localhost/");
 		sut.Uri.ShouldBe("http://localhost/");
 
-		ValueTask LocationChangingHandler(LocationChangingContext arg)
+		static ValueTask LocationChangingHandler(LocationChangingContext arg)
 		{
 			arg.PreventNavigation();
 			return ValueTask.CompletedTask;
@@ -316,7 +316,7 @@ public class BunitNavigationManagerTest : BunitContext
 			NavigationIntercepted = true;
 		}
 
-		[Inject] private NavigationManager NavigationManager { get; set; } = default!;
+		[Inject] private NavigationManager NavigationManager { get; set; } = default;
 	}
 
 	private sealed class GotoExternalResourceComponent : ComponentBase
@@ -335,7 +335,7 @@ public class BunitNavigationManagerTest : BunitContext
 			builder.CloseComponent();
 		}
 
-		[Inject] private NavigationManager NavigationManager { get; set; } = default!;
+		[Inject] private NavigationManager NavigationManager { get; set; } = default;
 	}
 
 	private sealed class ThrowsExceptionInInterceptNavigationComponent : ComponentBase
@@ -362,7 +362,7 @@ public class BunitNavigationManagerTest : BunitContext
 			throw new NotSupportedException("Don't intercept");
 		}
 
-		[Inject] private NavigationManager NavigationManager { get; set; } = default!;
+		[Inject] private NavigationManager NavigationManager { get; set; } = default;
 	}
 }
 

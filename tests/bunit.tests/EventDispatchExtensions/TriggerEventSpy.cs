@@ -9,7 +9,7 @@ public class TriggerEventSpy<TEventArgs>
 	private readonly string element;
 	private TEventArgs? receivedEvent;
 
-	public TEventArgs RaisedEvent => receivedEvent!;
+	public TEventArgs RaisedEvent => receivedEvent;
 
 	public TriggerEventSpy(
 		Func<Action<ComponentParameterCollectionBuilder<TriggerTester<TEventArgs>>>,

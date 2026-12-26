@@ -29,7 +29,7 @@ public class BunitJsObjectReferenceTest : BunitContext
 	[Fact(DisplayName = "Calling SetupModule(jsInterop, identifier, invocationMatcher) with any null values throws")]
 	public void Test003()
 	{
-		Should.Throw<ArgumentNullException>(() => default(BunitJSInterop)!.SetupModule("identifier", _ => true));
+		Should.Throw<ArgumentNullException>(() => default(BunitJSInterop).SetupModule("identifier", _ => true));
 	}
 
 	[Fact(DisplayName = "Calling SetupModule(uri) registers handler for module JS Interop")]

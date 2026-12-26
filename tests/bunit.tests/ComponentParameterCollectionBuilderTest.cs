@@ -52,7 +52,7 @@ public partial class ComponentParameterCollectionBuilderTest : BunitContext
 	[Fact(DisplayName = "Null for parameter selector throws")]
 	public void Test000()
 	{
-		Should.Throw<ArgumentNullException>(() => Builder.Add(default!, 42));
+		Should.Throw<ArgumentNullException>(() => Builder.Add(default, 42));
 	}
 
 	[Fact(DisplayName = "Selecting a non property with parameter selector throws")]
@@ -114,7 +114,7 @@ public partial class ComponentParameterCollectionBuilderTest : BunitContext
 	[Fact(DisplayName = "Null to EventCallback throws")]
 	public void Test011()
 	{
-		Should.Throw<ArgumentNullException>(() => Builder.Add(x => x.EC, (Func<Task>)null!));
+		Should.Throw<ArgumentNullException>(() => Builder.Add(x => x.EC, (Func<Task>)null));
 	}
 
 	[Fact(DisplayName = "Null for EventCallback? with parameter selector")]

@@ -123,7 +123,7 @@ public class BunitRendererTest : BunitContext
 	[Fact(DisplayName = "FindComponent throws if parentComponent parameter is null")]
 	public void Test021()
 	{
-		Should.Throw<ArgumentNullException>(() => Renderer.FindComponent<HasParams>(null!));
+		Should.Throw<ArgumentNullException>(() => Renderer.FindComponent<HasParams>(null));
 	}
 
 	[Fact(DisplayName = "FindComponent throws if component is not found")]
@@ -177,7 +177,7 @@ public class BunitRendererTest : BunitContext
 	[Fact(DisplayName = "FindComponents throws if parentComponent parameter is null")]
 	public void Test031()
 	{
-		Should.Throw<ArgumentNullException>(() => Renderer.FindComponents<HasParams>(null!));
+		Should.Throw<ArgumentNullException>(() => Renderer.FindComponents<HasParams>(null));
 	}
 
 	[Fact(DisplayName = "FindComponents returns same rendered components when called multiple times")]

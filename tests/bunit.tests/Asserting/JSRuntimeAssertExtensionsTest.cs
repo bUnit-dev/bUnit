@@ -10,7 +10,7 @@ public class JSRuntimeAssertExtensionsTest
 	[Fact(DisplayName = "BunitJSInterop.VerifyNotInvoke throws if handler is null")]
 	public void Test001()
 	{
-		Should.Throw<ArgumentNullException>(() => default(BunitJSInterop)!.VerifyNotInvoke(string.Empty));
+		Should.Throw<ArgumentNullException>(() => default(BunitJSInterop).VerifyNotInvoke(string.Empty));
 	}
 
 	[Fact(DisplayName = "BunitJSInterop.VerifyNotInvoke throws JSInvokeCountExpectedException if identifier " +
@@ -50,8 +50,8 @@ public class JSRuntimeAssertExtensionsTest
 	public void Test100()
 	{
 		BunitJSInterop? sut = null;
-		Should.Throw<ArgumentNullException>(() => (sut!).VerifyInvoke(string.Empty));
-		Should.Throw<ArgumentNullException>(() => (sut!).VerifyInvoke(string.Empty, 42));
+		Should.Throw<ArgumentNullException>(() => sut.VerifyInvoke(string.Empty));
+		Should.Throw<ArgumentNullException>(() => sut.VerifyInvoke(string.Empty, 42));
 	}
 
 	[Fact(DisplayName = "BunitJSInterop.VerifyInvoke throws invokeCount is less than 1")]
@@ -93,9 +93,9 @@ public class JSRuntimeAssertExtensionsTest
 	[Fact(DisplayName = "ShouldBeElementReferenceTo throws if actualArgument or targeted element is null")]
 	public void Test200()
 	{
-		Should.Throw<ArgumentNullException>(() => JSRuntimeAssertExtensions.ShouldBeElementReferenceTo(null!, null!))
+		Should.Throw<ArgumentNullException>(() => JSRuntimeAssertExtensions.ShouldBeElementReferenceTo(null, null))
 			.ParamName.ShouldBe("actualArgument");
-		Should.Throw<ArgumentNullException>(() => string.Empty.ShouldBeElementReferenceTo(null!))
+		Should.Throw<ArgumentNullException>(() => string.Empty.ShouldBeElementReferenceTo(null))
 			.ParamName.ShouldBe("expectedTargetElement");
 	}
 
@@ -123,7 +123,7 @@ public class JSRuntimeAssertExtensionsTest
 	[Fact(DisplayName = "JSRuntimeInvocationHandler.VerifyNotInvoke throws if handler is null")]
 	public void Test301()
 	{
-		Should.Throw<ArgumentNullException>(() => default(JSRuntimeInvocationHandler)!.VerifyNotInvoke(string.Empty));
+		Should.Throw<ArgumentNullException>(() => default(JSRuntimeInvocationHandler).VerifyNotInvoke(string.Empty));
 	}
 
 	[Fact(DisplayName = "JSRuntimeInvocationHandler.VerifyNotInvoke throws JSInvokeCountExpectedException if identifier " +
@@ -166,8 +166,8 @@ public class JSRuntimeAssertExtensionsTest
 	[Fact(DisplayName = "JSRuntimeInvocationHandler.VerifyInvoke throws if handler is null")]
 	public void Test305()
 	{
-		Should.Throw<ArgumentNullException>(() => default(JSRuntimeInvocationHandler)!.VerifyInvoke(string.Empty));
-		Should.Throw<ArgumentNullException>(() => default(JSRuntimeInvocationHandler)!.VerifyInvoke(string.Empty, 42));
+		Should.Throw<ArgumentNullException>(() => default(JSRuntimeInvocationHandler).VerifyInvoke(string.Empty));
+		Should.Throw<ArgumentNullException>(() => default(JSRuntimeInvocationHandler).VerifyInvoke(string.Empty, 42));
 	}
 
 	[Fact(DisplayName = "JSRuntimeInvocationHandler.VerifyInvoke throws invokeCount is less than 1")]

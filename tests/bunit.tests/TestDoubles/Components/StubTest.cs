@@ -42,6 +42,6 @@ public class StubTest : BunitContext
 	private sealed class AuthTestComponent : ComponentBase
 	{
 		[CascadingParameter]
-		public Task<AuthenticationState> Auth { get; set; } = null!;
+		public Task<AuthenticationState> Auth { get; set; } = null;
 	}
 }

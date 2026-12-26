@@ -34,7 +34,7 @@ public class GeneralEventDispatchExtensionsTest : EventDispatchExtensionsTest<Ev
 	[Fact(DisplayName = "TriggerEventAsync throws element is null")]
 	public void Test001()
 	{
-		IElement elm = default!;
+		IElement elm = default;
 		Should.Throw<ArgumentNullException>(() => elm.TriggerEventAsync(string.Empty, EventArgs.Empty))
 			.ParamName.ShouldBe("element");
 	}

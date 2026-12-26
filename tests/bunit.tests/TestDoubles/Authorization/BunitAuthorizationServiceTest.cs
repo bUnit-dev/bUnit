@@ -62,7 +62,7 @@ public class BunitAuthorizationServiceTest
 
 		// act
 		var ex = await Assert.ThrowsAsync<MissingBunitAuthorizationException>(() =>
-			authService.AuthorizeAsync(null!, string.Empty, requirements));
+			authService.AuthorizeAsync(null, string.Empty, requirements));
 
 		// assert
 		Assert.Equal("IAuthorizationService", ex.ServiceName);
@@ -77,7 +77,7 @@ public class BunitAuthorizationServiceTest
 
 		// act
 		var ex = await Assert.ThrowsAsync<MissingBunitAuthorizationException>(() =>
-			authService.AuthorizeAsync(default!, string.Empty, "testPolicy"));
+			authService.AuthorizeAsync(default, string.Empty, "testPolicy"));
 
 		// assert
 		Assert.Equal("IAuthorizationService", ex.ServiceName);
