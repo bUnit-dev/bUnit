@@ -1,3 +1,4 @@
+using System.Globalization;
 using Bunit.Extensions;
 using Bunit.TestAssets.RenderModes;
 
@@ -471,6 +472,151 @@ public class BunitRendererTest : BunitContext
 		cut.FindComponents<RenderTrigger>().Count.ShouldBe(1);
 	}
 
+	[Fact(DisplayName = "Rendered component is updated once per render batch in which several of its child components rendered")]
+	public void Test214()
+	{
+		var cut = Render<RendersChildren>(ps => ps.Add(p => p.ChildCount, 3));
+		var afterRenderCount = 0;
+		var markupUpdatedCount = 0;
+		cut.OnAfterRender += (_, _) => afterRenderCount++;
+		cut.OnMarkupUpdated += (_, _) => markupUpdatedCount++;
+
+		cut.Render();
+
+		cut.RenderCount.ShouldBe(2);
+		afterRenderCount.ShouldBe(1);
+		markupUpdatedCount.ShouldBe(1);
+		cut.Markup.ShouldBe("222");
+	}
+
+	[Fact(DisplayName = "Rendered component that did not render itself is updated once per render batch in which several of its descendants rendered")]
+	public void Test215()
+	{
+		var cut = Render<HasParams>(ps => ps
+			.AddChildContent<RendersChildren>(pps => pps.Add(p => p.ChildCount, 3)));
+		var child = cut.FindComponent<RendersChildren>();
+		var afterRenderCount = 0;
+		var markupUpdatedCount = 0;
+		cut.OnAfterRender += (_, _) => afterRenderCount++;
+		cut.OnMarkupUpdated += (_, _) => markupUpdatedCount++;
+
+		child.Render();
+
+		cut.RenderCount.ShouldBe(2);
+		afterRenderCount.ShouldBe(1);
+		markupUpdatedCount.ShouldBe(1);
+		cut.Markup.ShouldBe("222");
+	}
+
+	[Fact(DisplayName = "WaitForState on a rendered component sees the state of a child component rendered in the same render batch")]
+	public async Task Test216()
+	{
+		var cut = Render<HasParams>(ps => ps
+			.Add(p => p.Value, "1")
+			.AddChildContent<RenderTrigger>(pps => pps.Add(p => p.Value, "1")));
+		var child = cut.FindComponent<RenderTrigger>();
+		var waitTask = cut.WaitForStateAsync(() => child.RenderCount == 2 && child.Markup == "2");
+
+		cut.Render(ps => ps
+			.Add(p => p.Value, "2")
+			.AddChildContent<RenderTrigger>(pps => pps.Add(p => p.Value, "2")));
+
+		await Should.NotThrowAsync(waitTask);
+	}
+
+	[Fact(DisplayName = "WaitForState on a child component sees the state of its parent rendered in the same render batch")]
+	public async Task Test217()
+	{
+		var cut = Render<HasParams>(ps => ps
+			.Add(p => p.Value, "1")
+			.AddChildContent<RenderTrigger>(pps => pps.Add(p => p.Value, "1")));
+		var child = cut.FindComponent<RenderTrigger>();
+		var waitTask = child.WaitForStateAsync(() => cut.RenderCount == 2 && cut.Markup == "22");
+
+		cut.Render(ps => ps
+			.Add(p => p.Value, "2")
+			.AddChildContent<RenderTrigger>(pps => pps.Add(p => p.Value, "2")));
+
+		await Should.NotThrowAsync(waitTask);
+	}
+
+	[Fact(DisplayName = "OnMarkupUpdated is raised for all components of a render batch before OnAfterRender, child components first")]
+	public void Test218()
+	{
+		var cut = Render<HasParams>(ps => ps
+			.Add(p => p.Value, "1")
+			.AddChildContent<RenderTrigger>(pps => pps.Add(p => p.Value, "1")));
+		var child = cut.FindComponent<RenderTrigger>();
+		var events = new List<string>();
+		cut.OnMarkupUpdated += (_, _) => events.Add("parent markup updated");
+		cut.OnAfterRender += (_, _) => events.Add("parent after render");
+		child.OnMarkupUpdated += (_, _) => events.Add("child markup updated");
+		child.OnAfterRender += (_, _) => events.Add("child after render");
+
+		cut.Render(ps => ps
+			.Add(p => p.Value, "2")
+			.AddChildContent<RenderTrigger>(pps => pps.Add(p => p.Value, "2")));
+
+		events.ShouldBe(["child markup updated", "parent markup updated", "child after render", "parent after render"]);
+	}
+
+	[Fact(DisplayName = "Rendered component that renders twice in the same render batch is updated once")]
+	public void Test219()
+	{
+		var cut = Render<RendersTwiceInFirstBatch>();
+
+		cut.Instance.BuildRenderTreeCount.ShouldBe(2);
+		cut.RenderCount.ShouldBe(1);
+	}
+
+	[Fact(DisplayName = "Rendered components are updated when an OnAfterRender handler triggers a render")]
+	public void Test220()
+	{
+		var cut = Render<HasParams>(ps => ps
+			.Add(p => p.Value, "1")
+			.AddChildContent<RenderTrigger>(pps => pps.Add(p => p.Value, "1")));
+		var child = cut.FindComponent<RenderTrigger>();
+		var hasRenderedFromHandler = false;
+		cut.OnAfterRender += (_, _) =>
+		{
+			if (!hasRenderedFromHandler)
+			{
+				hasRenderedFromHandler = true;
+				cut.Render(ps => ps
+					.Add(p => p.Value, "3")
+					.AddChildContent<RenderTrigger>(pps => pps.Add(p => p.Value, "3")));
+			}
+		};
+
+		cut.Render(ps => ps
+			.Add(p => p.Value, "2")
+			.AddChildContent<RenderTrigger>(pps => pps.Add(p => p.Value, "2")));
+
+		cut.RenderCount.ShouldBe(3);
+		cut.Markup.ShouldBe("33");
+		child.RenderCount.ShouldBe(3);
+		child.Markup.ShouldBe("3");
+	}
+
+	[Fact(DisplayName = "Rendered components are updated when an OnAfterRender handler throws")]
+	public void Test221()
+	{
+		var cut = Render<HasParams>(ps => ps
+			.Add(p => p.Value, "1")
+			.AddChildContent<RenderTrigger>(pps => pps.Add(p => p.Value, "1")));
+		var child = cut.FindComponent<RenderTrigger>();
+		cut.OnAfterRender += (_, _) => throw new InvalidOperationException();
+
+		Should.Throw<InvalidOperationException>(() => cut.Render(ps => ps
+			.Add(p => p.Value, "2")
+			.AddChildContent<RenderTrigger>(pps => pps.Add(p => p.Value, "2"))));
+
+		cut.RenderCount.ShouldBe(2);
+		cut.Markup.ShouldBe("22");
+		child.RenderCount.ShouldBe(2);
+		child.Markup.ShouldBe("2");
+	}
+
 	internal sealed class LifeCycleMethodInvokeCounter : ComponentBase
 	{
 		public int InitilizedCount { get; private set; }
@@ -578,6 +724,44 @@ public class BunitRendererTest : BunitContext
 				builder.CloseComponent();
 			}
 		}
+	}
+
+	internal sealed class RendersChildren : ComponentBase
+	{
+		private int renderCount;
+
+		[Parameter] public int ChildCount { get; set; }
+
+		protected override void BuildRenderTree(RenderTreeBuilder builder)
+		{
+			renderCount++;
+			for (var i = 0; i < ChildCount; i++)
+			{
+				builder.OpenComponent<RenderTrigger>(0);
+				builder.AddComponentParameter(1, nameof(RenderTrigger.Value), renderCount.ToString(CultureInfo.InvariantCulture));
+				builder.CloseComponent();
+			}
+		}
+	}
+
+	internal sealed class RendersTwiceInFirstBatch : ComponentBase
+	{
+		public int BuildRenderTreeCount { get; private set; }
+
+		protected override void BuildRenderTree(RenderTreeBuilder builder)
+		{
+			BuildRenderTreeCount++;
+			builder.OpenComponent<InvokesOnInitialized>(0);
+			builder.AddComponentParameter(1, nameof(InvokesOnInitialized.Initialized), (Action)StateHasChanged);
+			builder.CloseComponent();
+		}
+	}
+
+	internal sealed class InvokesOnInitialized : ComponentBase
+	{
+		[Parameter] public Action? Initialized { get; set; }
+
+		protected override void OnInitialized() => Initialized?.Invoke();
 	}
 
 	internal sealed class ToggleChild : ComponentBase
