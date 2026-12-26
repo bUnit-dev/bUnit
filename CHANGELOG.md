@@ -6,6 +6,8 @@ All notable changes to **bUnit** will be documented in this file. The project ad
 
 ## [Unreleased]
 
+## [2.16.3] - 2026-12-26
+
 ### Changed
 
 - The markup of a rendered component is generated when it is read (`Markup`, `Nodes`, `Find`) instead of after every render batch. A component returned to a test was notified once per changed child in a batch and regenerated its full markup each time; on large components this dominated test run time. `OnMarkupUpdated` is still raised after each render that changes the markup.
@@ -1594,7 +1596,8 @@ The latest version of the library is availble on NuGet:
 - **Wrong casing on keyboard event dispatch helpers.**
           The helper methods for the keyboard events was not probably cased, so that has been updated. E.g. from `Keypress(...)` to `KeyPress(...)`.
 
-[unreleased]: https://github.com/bUnit-dev/bUnit/compare/v2.15.2...HEAD
+[unreleased]: https://github.com/bUnit-dev/bUnit/compare/v2.16.3...HEAD
+[2.16.3]: https://github.com/bUnit-dev/bUnit/compare/v2.15.2...v2.16.3
 [2.15.2]: https://github.com/bUnit-dev/bUnit/compare/v2.14.0...2.15.2
 [2.14.0]: https://github.com/bUnit-dev/bUnit/compare/v2.13.3...v2.14.0
 [2.13.3]: https://github.com/bUnit-dev/bUnit/compare/v2.12.5...2.13.3
