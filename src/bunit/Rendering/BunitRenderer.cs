@@ -520,7 +520,13 @@ public sealed class BunitRenderer : Renderer
 			returnedRenderedComponentIds.Remove(id);
 		}
 
-		for (var i = 0; i < renderBatch.UpdatedComponents.Count; i++)
+		// A component is updated once per batch in which it, or one of its descendants,
+		// rendered. The components are collected with ancestors before their descendants,
+		// walking the batch backwards, and are notified in reverse: descendants before
+		// their ancestors, and otherwise in the order of the batch.
+		var updates = new List<ComponentState>(renderBatch.UpdatedComponents.Count);
+		var hasChangesByComponentId = new Dictionary<int, bool>(renderBatch.UpdatedComponents.Count);
+		for (var i = renderBatch.UpdatedComponents.Count - 1; i >= 0; i--)
 		{
 			var diff = renderBatch.UpdatedComponents.Array[i];
 
@@ -529,59 +535,52 @@ public sealed class BunitRenderer : Renderer
 				continue;
 			}
 
-			var componentState = GetComponentState(diff.ComponentId);
-			var renderedComponent = (IRenderedComponent)componentState;
-
-			if (returnedRenderedComponentIds.Contains(diff.ComponentId))
+			var hasChanges = diff.Edits.Count > 0;
+			var firstAdded = updates.Count;
+			for (var componentState = GetComponentState(diff.ComponentId); componentState is not null; componentState = componentState.ParentComponentState)
 			{
-				renderedComponent.UpdateState(hasRendered: true, isMarkupGenerationRequired: diff.Edits.Count > 0);
-			}
-			else
-			{
-				renderedComponent.UpdateState(hasRendered: true, false);
+				if (!hasChangesByComponentId.TryGetValue(componentState.ComponentId, out var hasKnownChanges))
+				{
+					updates.Add(componentState);
+				}
+				else if (hasKnownChanges || !hasChanges)
+				{
+					// The ancestors are collected too, with at least the same changes.
+					break;
+				}
+
+				hasChangesByComponentId[componentState.ComponentId] = hasChanges;
 			}
 
-			UpdateParents(diff.Edits.Count > 0, componentState, in renderBatch);
+			updates.Reverse(firstAdded, updates.Count - firstAdded);
+		}
+
+		// The state of all components is updated before any event is raised, and
+		// OnMarkupUpdated is raised before OnAfterRender, so an event handler never
+		// sees another component of the batch in the state it had before the batch.
+		foreach (var componentState in updates)
+		{
+			((IRenderedComponent)componentState).UpdateState(hasRendered: true, HasMarkupChanges(componentState));
+		}
+
+		for (var i = updates.Count - 1; i >= 0; i--)
+		{
+			if (HasMarkupChanges(updates[i]))
+			{
+				((IRenderedComponent)updates[i]).RaiseMarkupUpdated();
+			}
+		}
+
+		for (var i = updates.Count - 1; i >= 0; i--)
+		{
+			((IRenderedComponent)updates[i]).RaiseAfterRender();
 		}
 
 		return Task.CompletedTask;
 
-		void UpdateParents(bool hasChanges, ComponentState componentState, in RenderBatch renderBatch)
-		{
-			var parent = componentState.ParentComponentState;
-			if (parent is null)
-			{
-				return;
-			}
-
-			if (!IsParentComponentAlreadyUpdated(parent.ComponentId, in renderBatch))
-			{
-				if (returnedRenderedComponentIds.Contains(parent.ComponentId))
-				{
-					((IRenderedComponent)parent).UpdateState(hasRendered: true, isMarkupGenerationRequired: hasChanges);
-				}
-				else
-				{
-					((IRenderedComponent)parent).UpdateState(hasRendered: true, false);
-				}
-
-				UpdateParents(hasChanges, parent, in renderBatch);
-			}
-		}
-
-		static bool IsParentComponentAlreadyUpdated(int componentId, in RenderBatch renderBatch)
-		{
-			for (var i = 0; i < renderBatch.UpdatedComponents.Count; i++)
-			{
-				var diff = renderBatch.UpdatedComponents.Array[i];
-				if (diff.ComponentId == componentId)
-				{
-					return diff.Edits.Count > 0;
-				}
-			}
-
-			return false;
-		}
+		bool HasMarkupChanges(ComponentState componentState)
+			=> hasChangesByComponentId[componentState.ComponentId]
+				&& returnedRenderedComponentIds.Contains(componentState.ComponentId);
 	}
 
 	/// <inheritdoc/>
@@ -667,6 +666,7 @@ public sealed class BunitRenderer : Renderer
 			foreach (var rc in result)
 			{
 				((IRenderedComponent)rc).UpdateState(hasRendered: false, isMarkupGenerationRequired: true);
+				((IRenderedComponent)rc).RaiseMarkupUpdated();
 			}
 		}
 
