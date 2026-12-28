@@ -6,6 +6,10 @@ All notable changes to **bUnit** will be documented in this file. The project ad
 
 ## [Unreleased]
 
+### Fixed
+
+- `Markup`, `Nodes` and `Find` could return the previous render's markup while another thread was generating the new one. Reported by [@zarkomatejic](https://github.com/zarkomatejic) in #1996.
+
 ## [2.16.3] - 2026-12-26
 
 ### Changed

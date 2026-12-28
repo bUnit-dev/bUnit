@@ -169,7 +169,6 @@ internal sealed class RenderedComponent<TComponent> : ComponentState, IRenderedC
 	/// </summary>
 	private void UpdateMarkup()
 	{
-		markupStale = false;
 		latestRenderNodes = null;
 		var newMarkup = Htmlizer.GetHtml(ComponentId, renderer);
 
@@ -178,6 +177,7 @@ internal sealed class RenderedComponent<TComponent> : ComponentState, IRenderedC
 		// markup string can be stored in a CPUs register and not
 		// get updated when another CPU changes the string.
 		Volatile.Write(ref markup, newMarkup);
+		markupStale = false;
 	}
 
 	/// <summary>
